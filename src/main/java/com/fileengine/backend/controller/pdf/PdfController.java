@@ -1,5 +1,6 @@
 package com.fileengine.backend.controller.pdf;
 
+import com.fileengine.backend.service.pdf.PdfCompressService;
 import com.fileengine.backend.service.pdf.PdfResizeService;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.springframework.http.HttpHeaders;
@@ -10,14 +11,19 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 
+
 @RestController
 @RequestMapping("/api/pdf")
 public class PdfController {
 
     private final PdfResizeService pdfResizeService;
+    private final PdfCompressService pdfCompressService;
 
-    public PdfController(PdfResizeService pdfResizeService) {
+
+    public PdfController(PdfResizeService pdfResizeService,
+                         PdfCompressService pdfCompressService) {
         this.pdfResizeService = pdfResizeService;
+        this.pdfCompressService = pdfCompressService;
     }
 
     @PostMapping("/resize")
@@ -42,6 +48,23 @@ public class PdfController {
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(resizedPdf);
     }
+
+    @PostMapping("/compress")
+    public ResponseEntity<byte[]> compressPdf(
+            @RequestParam("file") MultipartFile file
+    ) throws IOException {
+
+        byte[] compressedPdf = pdfCompressService.compress(
+                file.getInputStream()
+        );
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"compressed_" + file.getOriginalFilename() + "\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(compressedPdf);
+    }
+
     private PDRectangle getPageSize(String size) {
         return switch (size.toUpperCase()) {
             case "A5" -> PDRectangle.A5;
