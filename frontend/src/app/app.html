@@ -1,0 +1,31 @@
+<div class="container">
+  <header>
+    <h1>FileEngine</h1>
+    <p>PDF & Image Processing Tool</p>
+  </header>
+
+  <section class="upload">
+    <input type="file" (change)="onFileSelected($event)" />
+    <button (click)="uploadFile()" [disabled]="!selectedFile">
+      Upload
+    </button>
+  </section>
+
+  <section class="actions" *ngIf="selectedFile">
+    <h3>Actions</h3>
+
+    <button *ngIf="isPDF()" (click)="compressPDF()">Compress PDF</button>
+    <button *ngIf="isPDF()" (click)="resizePDF()">Resize PDF</button>
+
+    <button *ngIf="isImage()" (click)="resizeImage()">Resize Image</button>
+  </section>
+
+  <section class="result" *ngIf="processedFileUrl">
+    <h3>Result</h3>
+    <a [href]="processedFileUrl" download>Download File</a>
+  </section>
+
+  <footer>
+    <small>© 2026 FileEngine</small>
+  </footer>
+</div>
